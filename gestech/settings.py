@@ -75,7 +75,7 @@ DATABASES = {
          'ENGINE':   'django.db.backends.mysql',
          'NAME':     os.environ.get('DB_NAME', 'gestech_db'),
          'USER':     os.environ.get('DB_USER', 'root'),
-         'PASSWORD': os.environ.get('DB_PASSWORD', '1234'),
+         'PASSWORD': os.environ.get('DB_PASSWORD', '3141'),
          'HOST':     os.environ.get('DB_HOST', 'localhost'),
          'PORT':     os.environ.get('DB_PORT', '3306'),
      }
