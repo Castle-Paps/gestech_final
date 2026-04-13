@@ -1,12 +1,17 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
+    EstadoSistemaView, SetupInicialView,
     RegistroView, LoginView, LogoutView, PerfilView,
     CambiarPasswordView,
     RolListView, RolDetalleView, AsignarRolesView,
 )
 
 urlpatterns = [
+    # Setup primera vez
+    path('estado-sistema/',   EstadoSistemaView.as_view(),  name='estado_sistema'),
+    path('setup/',            SetupInicialView.as_view(),   name='setup_inicial'),
+
     # Autenticación
     path('registro/',         RegistroView.as_view(),       name='registro'),
     path('login/',            LoginView.as_view(),           name='login'),

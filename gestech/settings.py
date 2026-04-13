@@ -63,12 +63,12 @@ WSGI_APPLICATION = 'gestech.wsgi.application'
 # ── Base de datos ─────────────────────────────────────────────────────────────
 # SQLite para desarrollo local. Para MySQL en producción, cambia a:
 # ENGINE: django.db.backends.mysql  +  mysqlclient en requirements
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
+#DATABASES = {
+#    'default': {
+#        'ENGINE': 'django.db.backends.sqlite3',
+#        'NAME': BASE_DIR / 'db.sqlite3',
+#    }
+#}
 # Descomenta para MySQL:
 DATABASES = {
     'default': {
@@ -129,9 +129,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
 # ── PayPal ────────────────────────────────────────────────────────────────────
 # Modo Sandbox: True para pruebas, False para producción
-PAYPAL_SANDBOX       = os.environ.get('PAYPAL_SANDBOX', 'True') == 'True'
-PAYPAL_CLIENT_ID     = os.environ.get('PAYPAL_CLIENT_ID',     'TU_CLIENT_ID_SANDBOX')
-PAYPAL_CLIENT_SECRET = os.environ.get('PAYPAL_CLIENT_SECRET', 'TU_CLIENT_SECRET_SANDBOX')
+PAYPAL_SANDBOX       = 'True'
+PAYPAL_CLIENT_ID     = 'AWxB7Z_qG3mPDganzvdWzF43emaalKCmX_5W_ryOMfhThpElzgfeXFYkxhyrsihtdtdqgN5Q4fUPSbeh'
+PAYPAL_CLIENT_SECRET = 'EG21r9GW7MP_rLf2tPIYFAy71LlV4IoBz0gHkEi49WK7qkm3knkKTtlFdwzl_v5AvRRJybZ-QdN3cRjv'
 
 # URL base del servidor (para return_url y cancel_url de PayPal)
 SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000')

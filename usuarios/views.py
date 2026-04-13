@@ -15,8 +15,88 @@ from .serializers import (
 
 # ── Autenticación ─────────────────────────────────────────────────────────────
 
+class EstadoSistemaView(APIView):
+    """Indica si el sistema ya tiene usuarios registrados o no."""
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        tiene_usuarios = Usuario.objects.exists()
+        return Response({
+            'configurado': tiene_usuarios,
+            'mensaje': 'Sistema listo' if tiene_usuarios else 'Primera vez — registra el administrador',
+        })
+
+
+class SetupInicialView(APIView):
+    """
+    Solo funciona si NO existe ningún usuario en la BD.
+    Crea el primer administrador con rol 'Administrador' y todos los permisos.
+    Una vez que hay un usuario, este endpoint devuelve 403 para siempre.
+    """
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        if Usuario.objects.exists():
+            return Response(
+                {'error': 'El sistema ya fue configurado. Usa tu cuenta de administrador para crear usuarios.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        serializer = RegistroSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        # Crear todos los permisos del sistema si no existen
+        MODULOS_PERMISOS = [
+            ('catalogo',     ['ver', 'crear', 'editar', 'eliminar']),
+            ('inventario',   ['ver', 'crear', 'editar', 'ajustar']),
+            ('compras',      ['ver', 'crear', 'editar', 'anular']),
+            ('ventas',       ['ver', 'crear', 'editar', 'anular']),
+            ('reparaciones', ['ver', 'crear', 'editar', 'anular']),
+            ('pagos',        ['ver', 'crear', 'reembolsar']),
+            ('finanzas',     ['ver', 'crear', 'editar', 'eliminar']),
+            ('usuarios',     ['ver', 'crear', 'editar', 'eliminar', 'asignar_roles']),
+        ]
+
+        from .models import Permiso
+        todos_los_permisos = []
+        for modulo, acciones in MODULOS_PERMISOS:
+            for accion in acciones:
+                permiso, _ = Permiso.objects.get_or_create(
+                    modulo=modulo,
+                    accion=accion,
+                    defaults={'descripcion': f'{accion.capitalize()} en {modulo}'}
+                )
+                todos_los_permisos.append(permiso)
+
+        # Crear o recuperar el rol Administrador con todos los permisos
+        rol_admin, _ = Rol.objects.get_or_create(
+            nombre='Administrador',
+            defaults={'descripcion': 'Acceso total al sistema', 'activo': True}
+        )
+        rol_admin.permisos.set(todos_los_permisos)
+
+        # Crear el usuario administrador
+        usuario = serializer.save()
+        usuario.is_staff     = True
+        usuario.is_superuser = True
+        usuario.save(update_fields=['is_staff', 'is_superuser'])
+        usuario.roles.add(rol_admin)
+
+        # Devolver tokens directamente para que pueda entrar sin hacer login aparte
+        from rest_framework_simplejwt.tokens import RefreshToken
+        refresh = RefreshToken.for_user(usuario)
+
+        return Response({
+            'mensaje': '¡Sistema configurado! Bienvenido, administrador.',
+            'access':  str(refresh.access_token),
+            'refresh': str(refresh),
+            'usuario': UsuarioSerializer(usuario).data,
+        }, status=status.HTTP_201_CREATED)
+
+
 class RegistroView(APIView):
-    """Solo admins pueden crear nuevos usuarios."""
+    """Solo el administrador (is_staff) puede crear nuevos usuarios."""
     permission_classes = [IsAdminUser]
 
     def post(self, request):

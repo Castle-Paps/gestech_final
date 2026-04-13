@@ -68,7 +68,7 @@ def crear_orden(venta) -> dict:
             'name':        detalle.producto.nombre[:127],
             'quantity':    str(detalle.cantidad),
             'unit_amount': {
-                'currency_code': 'PEN',
+                'currency_code': 'USD',
                 'value':         f'{detalle.precio_unitario:.2f}',
             },
         })
@@ -85,19 +85,19 @@ def crear_orden(venta) -> dict:
             'reference_id':    venta.numero_venta,
             'description':     f'Venta {venta.numero_venta} — GesTech',
             'amount': {
-                'currency_code': 'PEN',
+                'currency_code': 'USD',
                 'value':         f'{venta.total:.2f}',
                 'breakdown': {
                     'item_total': {
-                        'currency_code': 'PEN',
+                        'currency_code': 'USD',
                         'value':         f'{item_total:.2f}',
                     },
                     'discount': {
-                        'currency_code': 'PEN',
+                        'currency_code': 'USD',
                         'value':         f'{venta.descuento:.2f}',
                     },
                     'tax_total': {
-                        'currency_code': 'PEN',
+                        'currency_code': 'USD',
                         'value':         f'{venta.igv:.2f}',
                     },
                 },
@@ -215,7 +215,7 @@ def reembolsar_captura(capture_id: str, monto: float = None, nota: str = '') -> 
     """
     payload = {'note_to_payer': nota[:255] if nota else 'Reembolso GesTech'}
     if monto is not None:
-        payload['amount'] = {'currency_code': 'PEN', 'value': f'{monto:.2f}'}
+        payload['amount'] = {'currency_code': 'USD', 'value': f'{monto:.2f}'}
 
     try:
         response = requests.post(
